@@ -1,0 +1,32 @@
+{
+  "name": "customer-service-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Advanced Customer Service AI with Multi-Agent RAG/CAG System",
+  "workspaces": [
+    "packages/frontend",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "npm run dev --workspace=packages/frontend",
+    "dev:backend": "cd packages/backend && source venv/bin/activate && uvicorn src.api.main:app --reload --port 8000",
+    "build": "npm run build --workspaces",
+    "build:frontend": "npm run build --workspace=packages/frontend",
+    "test": "npm run test --workspaces",
+    "test:frontend": "npm run test --workspace=packages/frontend",
+    "test:backend": "cd packages/backend && source venv/bin/activate && pytest tests/",
+    "test:e2e": "playwright test",
+    "lint": "npm run lint --workspaces",
+    "format": "npm run format --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "@playwright/test": "^1.42.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
+
