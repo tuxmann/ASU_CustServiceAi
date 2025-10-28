@@ -1,10 +1,5 @@
-example_prompts.txt
-rules_followed.txt
-.cursorignore
-.cursorrules
 .env
-
 .git
 .github
 .vscode
-.cursor
+.claude
