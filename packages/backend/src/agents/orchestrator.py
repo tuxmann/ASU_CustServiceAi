@@ -91,6 +91,8 @@ class OrchestratorAgent:
         model_id: str = "amazon.nova-micro-v1:0",
         aws_access_key_id: Optional[str] = None,
         aws_secret_access_key: Optional[str] = None,
+        aws_session_token: Optional[str] = None,
+        aws_bearer_token: Optional[str] = None,
         vector_store: Optional[VectorStore] = None,
         openai_api_key: Optional[str] = None,
         session_id: Optional[str] = None,
@@ -103,6 +105,8 @@ class OrchestratorAgent:
             model_id: Bedrock model ID (nova-micro, nova-lite, or claude-haiku)
             aws_access_key_id: AWS access key (optional, uses default credentials if None)
             aws_secret_access_key: AWS secret key (optional, uses default credentials if None)
+            aws_session_token: AWS session token for short-term credentials (optional)
+            aws_bearer_token: AWS Bedrock API key/bearer token (optional)
             vector_store: VectorStore for specialized agents (Story 3.5)
             openai_api_key: OpenAI API key for specialized agents (Story 3.5)
             session_id: Session ID for conversation context (Story 3.5)
@@ -123,9 +127,15 @@ class OrchestratorAgent:
         
         # Initialize AWS Bedrock client
         bedrock_kwargs = {"region_name": aws_region}
+        
+        # Use standard credentials if provided
         if aws_access_key_id and aws_secret_access_key:
             bedrock_kwargs["aws_access_key_id"] = aws_access_key_id
             bedrock_kwargs["aws_secret_access_key"] = aws_secret_access_key
+            # Add session token for short-term credentials
+            if aws_session_token:
+                bedrock_kwargs["aws_session_token"] = aws_session_token
+        # Otherwise, boto3 will use default credentials or bearer token from environment
         
         self.bedrock_runtime = boto3.client("bedrock-runtime", **bedrock_kwargs)
         
@@ -550,6 +560,8 @@ def create_orchestrator(
     model_id: str = "amazon.nova-micro-v1:0",
     aws_access_key_id: Optional[str] = None,
     aws_secret_access_key: Optional[str] = None,
+    aws_session_token: Optional[str] = None,
+    aws_bearer_token: Optional[str] = None,
     vector_store: Optional[VectorStore] = None,
     openai_api_key: Optional[str] = None,
     session_id: Optional[str] = None,
@@ -562,6 +574,8 @@ def create_orchestrator(
         model_id: Bedrock model ID
         aws_access_key_id: AWS access key (optional)
         aws_secret_access_key: AWS secret key (optional)
+        aws_session_token: AWS session token for short-term credentials (optional)
+        aws_bearer_token: AWS Bedrock API key/bearer token (optional)
         vector_store: VectorStore for specialized agents (Story 3.5)
         openai_api_key: OpenAI API key for specialized agents (Story 3.5)
         session_id: Session ID for conversation context (Story 3.5)
@@ -574,6 +588,8 @@ def create_orchestrator(
         model_id=model_id,
         aws_access_key_id=aws_access_key_id,
         aws_secret_access_key=aws_secret_access_key,
+        aws_session_token=aws_session_token,
+        aws_bearer_token=aws_bearer_token,
         vector_store=vector_store,
         openai_api_key=openai_api_key,
         session_id=session_id,
